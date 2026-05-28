@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1a2e;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 40px;
+            width: 380px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #e94560;
+            font-size: 28px;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 2px solid #0f3460;
+            background: #0f3460;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus { border-color: #e94560; }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:hover  { opacity: 0.85; }
+
+        .btn-add      { background: #e94560; color: #fff; }
+        .btn-subtract { background: #533483; color: #fff; }
+        .btn-multiply { background: #0f3460; color: #fff; }
+        .btn-divide   { background: #e94560; color: #fff; filter: brightness(0.85); }
+
+        .result {
+            width: 100%;
+            text-align: center;
+            padding: 18px;
+            background: #0f3460;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+        }
+
+        .result.error { color: #e94560; font-size: 16px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>🧮 Calculator</h1>
+
+    <div class="inputs">
+        <input type="number" id="numA" placeholder="A" />
+        <input type="number" id="numB" placeholder="B" />
+    </div>
+
+    <div class="buttons">
+        <button class="btn-add"      onclick="calculate('add')">+</button>
+        <button class="btn-subtract" onclick="calculate('subtract')">−</button>
+        <button class="btn-multiply" onclick="calculate('multiply')">×</button>
+        <button class="btn-divide"   onclick="calculate('divide')">÷</button>
+    </div>
+
+    <div class="result" id="result">—</div>
+</div>
+
+<script>
+    async function calculate(op) {
+        const a = document.getElementById('numA').value;
+        const b = document.getElementById('numB').value;
+
+        if (a === '' || b === '') {
+            showResult('Enter both numbers', true);
+            return;
+        }
+
+        try {
+            const res = await fetch(`/calc/${op}?a=${a}&b=${b}`);
+            const text = await res.text();
+            const isError = text.toLowerCase().includes('error');
+            showResult(text, isError);
+        } catch (e) {
+            showResult('Connection error', true);
+        }
+    }
+
+    function showResult(text, isError = false) {
+        const el = document.getElementById('result');
+        el.textContent = text;
+        el.className = 'result' + (isError ? ' error' : '');
+    }
+</script>
+</body>
+</html>
